@@ -43,6 +43,8 @@ export type EntityType = {
   id: string;
   name: string;
   description?: string;
+  author?: string[];
+  creator?: string[];
   identifiers?: {
     collectionIdentifier: string;
     itemIdentifier: string;

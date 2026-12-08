@@ -31,8 +31,8 @@ watch(
 <template>
   <el-row :offset="1" :gutter="0" align="bottom" class="flex flex-wrap content-around">
     <el-col :xs="24" class="h-auto">
-      <el-row justify="center" :gutter="10" align="middle">
-        <label for="searchInput" class="h-14 mx-2 w-full">
+      <el-row justify="center" :gutter="0" align="middle">
+        <label for="searchInput" class="h-14 w-full">
           <el-input v-model="localInput" @input="updateSearchInput" @keyup.enter="emit('doSearch')" type="text"
             class="px-2 h-full w-full" :placeholder="t('search.placeholder')" name="searchInput" id="searchInput"
             ref="searchInput">
@@ -52,7 +52,7 @@ watch(
         </label>
       </el-row>
 
-      <el-row v-if="capabilitiesStore.hasAdvancedSearch" justify="center" :gutter="20" align="middle" class="pt-2">
+      <el-row v-if="capabilitiesStore.hasAdvancedSearch" justify="end" :gutter="0" align="middle" class="pt-2 pr-2">
         <el-button @click="emit('setSearchParams', { advancedSearchEnabled: true })" class="cursor-pointer">
           {{ t('search.advanced') }}&nbsp;
           <span class="text-xs text-gray-400 shadow-sm rounded-2xl px-2">beta</span>

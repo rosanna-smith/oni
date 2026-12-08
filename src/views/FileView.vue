@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import AccessCard from '@/components/cards/AccessCard.vue';
 import FileResolve from '@/components/FileResolve.vue';
@@ -15,6 +16,7 @@ if (!api) {
 }
 
 const route = useRoute();
+const { t } = useI18n();
 
 const { name, meta, populate, handleMissingEntity } = useEntityView(ui.file);
 
@@ -101,33 +103,51 @@ getFileMetadata();
       <div class="container mx-auto">
         <el-row>
           <el-col :xs="24" :sm="15" :md="24" :lg="24" :xl="24">
-            <h1 class="relative space-x-3 font-bold p-3 heading-section select-none text-left">
+            <h3 class="relative space-x-3 p-3 text-xl font-bold select-none text-left">
               <router-link v-if="parentUrl" :to="parentUrl"
-                class="wrap-break-word no-underline text-blue-600 hover:text-blue-800 visited:text-purple-600">
+                class="wrap-break-word no-underline text-blue-600 hover:text-blue-800">
                 <font-awesome-icon icon="fa fa-arrow-left" />
                 {{ parentTitle }}
               </router-link>
-              >&nbsp;<span>{{ name || id }}</span>
-            </h1>
+            </h3>
           </el-col>
         </el-row>
+        <section v-if="metadata && entity.access.content" class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <FileResolve :key="entity.id" :entity="entity" :metadata="metadata" :annotations="annotations" />
+        </section>
+
+        <h1 class="mb-6 text-3xl font-semibold wrap-break-word">{{ name || id }}</h1>
         <AccessCard :entity="entity" :metadata="metadata" />
+
         <template v-if="metadata">
-          <el-row>
-            <el-col :xs="24" :sm="15" :md="24" :lg="24" :xl="24">
-              <ul>
-                <li v-for="m of meta">
-                  <MetaField :meta="m" />
-                </li>
-              </ul>
-            </el-col>
-          </el-row>
-          <el-row v-if="entity.access.content">
-            <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" class="flex justify-center h-screen overflow-auto">
-              <FileResolve :key="entity.id" :entity="entity" :metadata="metadata" :annotations="annotations" />
-            </el-col>
-          </el-row>
+          <section class="mt-6 bg-white p-4">
+            <h2 class="text-lg font-semibold">{{ t('file.details') }}</h2>
+            <el-row class="mt-4">
+              <el-col :span="24">
+                <ul>
+                  <li v-for="m of meta">
+                    <MetaField :meta="m" />
+                  </li>
+                </ul>
+              </el-col>
+            </el-row>
+          </section>
         </template>
+
+        <section v-if="entity.memberOf" class="mt-6 bg-white p-4">
+          <h2 class="text-lg font-semibold">{{ t('file.relationships') }}</h2>
+          <el-row class="mt-4">
+            <el-col :xs="24" :sm="7" :md="7" :lg="7" :xl="7">
+              <span class="font-bold">{{ t('file.collection') }}</span>
+            </el-col>
+            <el-col :xs="24" :sm="17" :md="17" :lg="17" :xl="17">
+              <router-link :to="'/collection?id=' + encodeURIComponent(entity.memberOf.id)"
+                class="text-blue-600 hover:text-blue-800">
+                {{ entity.memberOf.name || entity.memberOf.id }}
+              </router-link>
+            </el-col>
+          </el-row>
+        </section>
       </div>
     </el-col>
   </el-row>

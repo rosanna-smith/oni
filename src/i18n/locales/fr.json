@@ -229,7 +229,8 @@
     "memberOf": "Membre de :",
     "moreMatches": "+{n} correspondances supplémentaires",
     "objects": "Objets :",
-    "type": "Type :"
+    "type": "Type :",
+    "viewMore": "Voir plus"
   },
   "file": {
     "title": "Fichier",

@@ -7,6 +7,7 @@ vi.mock('@/configuration', async () => {
   return loadSampleConfiguration(() => vi.importActual('@/configuration'));
 });
 
+import FileResolve from '@/components/FileResolve.vue';
 import CollectionView from '@/views/CollectionView.vue';
 import FileView from '@/views/FileView.vue';
 import ObjectView from '@/views/ObjectView.vue';
@@ -114,6 +115,31 @@ describe('page title', () => {
     await mountView(ObjectView, `/object?id=${encodeURIComponent(id)}`);
 
     expect(document.title).toBe('Record name');
+  });
+
+  describe('file view layout', () => {
+    it('places the file preview above the title and metadata inside Details', async () => {
+      const id = 'arcp://name,corpus/file-layout';
+      globalThis.fetch = fakeApi({
+        records: { [id]: record(id, 'http://schema.org/MediaObject', granted) },
+        crates: { [id]: crate(id, 'File') },
+      });
+      const { wrapper } = await mountView(FileView, `/file?id=${encodeURIComponent(id)}`);
+
+      expect(wrapper.findComponent(FileResolve).exists()).toBe(true);
+      expect(wrapper.findComponent(FileResolve).element.compareDocumentPosition(wrapper.find('h1').element)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(wrapper.find('h1').text()).toBe('Crate name');
+      const detailsSection = wrapper.findAll('section').find((section) => section.find('h2').text() === 'Details');
+      const relationshipsSection = wrapper
+        .findAll('section')
+        .find((section) => section.find('h2').text() === 'Relationships');
+
+      expect(detailsSection?.find('ul').exists()).toBe(true);
+      expect(relationshipsSection?.text()).toContain('Collection');
+      expect(relationshipsSection?.text()).toContain('Parent collection');
+    });
   });
 
   it('drops crate meta tags from the previous page when navigating to a restricted page', async () => {

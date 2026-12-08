@@ -109,13 +109,29 @@ const filterValueLabel = (filterKey: string, value: string) =>
 <template>
   <h1 class="sr-only">{{ t(isMap ? 'common.map' : 'common.search') }}</h1>
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0">
-    <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"
-      class="h-full max-h-screen overflow-y-auto flex flex-col p-2" data-scroll-to-top>
-      <div v-show="!advancedSearchEnabled"
-        class="flex-1 w-full min-w-full bg-white rounded-sm mt-4 mb-4 shadow-md border">
+    <el-col :span="24" :offset="0" class="bg-gray-100 px-3 py-4" data-scroll-to-top>
+      <div v-show="!advancedSearchEnabled" class="mx-auto my-4 w-3/4">
         <SearchBar ref="searchBar" :searchInput="searchInput" class="grow justify-items-center items-center m-4"
           @set-search-params="setSearchParams" @update-search-input="onInputChange" @do-search="updateRoutes"
           searchPath="search" />
+      </div>
+      <div v-show="advancedSearchEnabled" class="mx-auto my-4 w-3/4">
+        <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
+          :setSearchParams="setSearchParams" />
+      </div>
+    </el-col>
+
+    <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"
+      class="order-1 sm:order-2 h-full max-h-screen overflow-y-auto flex flex-col p-2" data-scroll-to-top>
+      <div v-if="!isMap" class="w-full bg-white rounded-sm mt-4 mb-4 p-3 shadow-md border">
+        <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-full">
+          <template #prefix>{{ t('search.sortBy') }}:</template>
+          <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
+        <el-select :model-value="selectedOrder" @change="orderResults" class="my-1 w-full">
+          <template #prefix>{{ t('search.orderBy') }}</template>
+          <el-option v-for="item in ordering" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
       </div>
 
       <div class="flex-1 w-full min-w-full bg-white mt-4 mb-4 border-b-2">
@@ -202,7 +218,8 @@ const filterValueLabel = (filterKey: string, value: string) =>
       </div>
     </el-col>
 
-    <el-col :xs="24" :sm="15" :md="15" :lg="17" :xl="17" :offset="0" class="p-2 px-3" data-scroll-to-top>
+    <el-col :xs="24" :sm="15" :md="15" :lg="17" :xl="17" :offset="0"
+      class="order-2 sm:order-1 p-2 px-3" data-scroll-to-top>
 
       <div v-if="errorDialogText" width="100%" center class="mt-4 mb-4">
         <el-alert :title="t('common.message')" type="warning" :closable="false">
@@ -211,11 +228,6 @@ const filterValueLabel = (filterKey: string, value: string) =>
       </div>
 
       <div class="pr-0">
-        <div v-show="advancedSearchEnabled" data-scroll-to-top
-          class="flex-1 w-full min-w-full bg-white rounded-sm mt-4 mb-4 shadow-md border">
-          <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
-            :setSearchParams="setSearchParams" />
-        </div>
         <div class="top-20 z-10 bg-white pb-3">
           <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700">
             <el-col :xs="24" :sm="24" :md="18" :lg="18" :xl="16">
@@ -252,16 +264,6 @@ const filterValueLabel = (filterKey: string, value: string) =>
           <el-button-group class="my-1">
             <el-button type="default" v-on:click="resetSearch">{{ t('search.resetSearch') }}</el-button>
           </el-button-group>
-          <template v-if="!isMap">
-            <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-sm!">
-              <template #prefix>{{ t('search.sortBy') }}:</template>
-              <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-            <el-select :model-value="selectedOrder" @change="orderResults" class="my-1 w-sm!">
-              <template #prefix>{{ t('search.orderBy') }}</template>
-              <el-option v-for="item in ordering" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-          </template>
         </el-row>
 
         <div class="py-0 w-full pb-2" v-if="!isMap">

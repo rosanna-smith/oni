@@ -106,7 +106,7 @@ const derived = computed(() => {
   </template>
 
   <template v-else-if="derived.url">
-    <a class="wrap-break-word underline text-blue-600 hover:text-blue-800 visited:text-purple-600" :href="derived.url"
+    <a class="wrap-break-word underline text-blue-600 hover:text-blue-800" :href="derived.url"
       target="_blank" rel="nofollow noreferrer">
       <span class="break-all">
         {{ derived.name || derived.id }}

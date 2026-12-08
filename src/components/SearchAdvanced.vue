@@ -127,7 +127,7 @@ watch(
           <span class="text-xl">{{ t('common.search') }} &nbsp;<font-awesome-icon icon="fa fa-search" /></span>
         </el-button>
       </el-row>
-      <el-row class="p-2" :justify="'start'" :gutter="10" :align="'middle'">
+      <el-row class="p-2" :justify="'end'" :gutter="10" :align="'middle'">
         <el-button @click="setSearchParams({ advancedSearchEnabled: false })" class="cursor-pointer">
           {{ t('searchAdvanced.switchToBasic') }}
         </el-button>

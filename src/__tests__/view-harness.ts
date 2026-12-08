@@ -7,7 +7,7 @@ import type { Component } from 'vue';
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router';
 
 import { setupI18n } from '@/i18n';
-import { ApiService } from '@/services/api';
+import { ApiService, type FileType } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 import { validPayload } from './fixtures/capabilities';
@@ -18,6 +18,7 @@ type Responder<T> = object | ((request: T) => object | Promise<object>);
 type FakeApi = {
   records?: Record<string, object>;
   crates?: Record<string, object | 403>;
+  files?: FileType[];
   capabilities?: object;
   search?: Responder<Record<string, unknown>>;
   entities?: Responder<URLSearchParams>;
@@ -47,6 +48,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 export const fakeApi = ({
   records = {},
   crates = {},
+  files = [],
   capabilities = validPayload,
   search = { total: 0, searchTime: 0, entities: [], facets: {}, geohashGrid: {} },
   entities = { total: 0, entities: [] },
@@ -92,7 +94,7 @@ export const fakeApi = ({
     }
 
     if (path === '/files') {
-      return json({ total: 0, files: [] });
+      return json({ total: files.length, files });
     }
 
     if (path === '/search') {
