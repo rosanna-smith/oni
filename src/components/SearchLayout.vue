@@ -110,12 +110,30 @@ const filterValueLabel = (filterKey: string, value: string) =>
   <h1 class="sr-only">{{ t(isMap ? 'common.map' : 'common.search') }}</h1>
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0">
     <el-col :span="24" :offset="0" class="bg-gray-100 px-3 py-4" data-scroll-to-top>
-      <div v-show="!advancedSearchEnabled" class="mx-auto my-4 w-3/4">
-        <SearchBar ref="searchBar" :searchInput="searchInput" class="grow justify-items-center items-center m-4"
-          @set-search-params="setSearchParams" @update-search-input="onInputChange" @do-search="updateRoutes"
-          searchPath="search" />
+      <div class="mx-auto w-2/3">
+        <h1 class="pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl uppercase">
+          {{ t('search.searchForMaterials') }}
+        </h1>
+        <div v-if="Object.keys(filters || {}).length > 0" v-show="!filtersChanged" class="py-2">
+          <span class="my-1 mr-1">{{ t('search.filteringBy') }}</span>
+          <el-button-group class="my-1 mr-2" v-for="(filter, filterKey) of filters" :key="filterKey">
+            <el-button plain>{{ clean(filterKey) }}</el-button>
+            <el-button v-if="filter && filter.length > 0" v-for="f of filter" :key="f" color="#626aef" plain
+              @click="clearFilter(f, filterKey)" class="text-2xl">
+              {{ filterValueLabel(filterKey, f) }}
+              <el-icon class="el-icon--right">
+                <CloseBold />
+              </el-icon>
+            </el-button>
+          </el-button-group>
+        </div>
       </div>
-      <div v-show="advancedSearchEnabled" class="mx-auto my-4 w-3/4">
+      <div v-show="!advancedSearchEnabled" class="mx-auto my-4 w-2/3">
+        <SearchBar ref="searchBar" :searchInput="searchInput" :isMap="isMap" class="grow justify-items-center items-center m-4"
+          @set-search-params="setSearchParams" @update-search-input="onInputChange" @do-search="updateRoutes"
+          @reset-search="resetSearch" searchPath="search" />
+      </div>
+      <div v-show="advancedSearchEnabled" class="mx-auto my-4 w-2/3">
         <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
           :setSearchParams="setSearchParams" />
       </div>
@@ -123,7 +141,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
 
     <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"
       class="order-1 sm:order-2 h-full max-h-screen overflow-y-auto flex flex-col p-2" data-scroll-to-top>
-      <div v-if="!isMap" class="w-full bg-white rounded-sm mt-4 mb-4 p-3 shadow-md border">
+      <div v-if="!isMap" class="w-full bg-white rounded-sm mt-4 mb-4 p-3">
         <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-full">
           <template #prefix>{{ t('search.sortBy') }}:</template>
           <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -260,7 +278,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
           </el-row>
         </div>
 
-        <el-row :span="24" class="pt-2 flex gap-4 pb-2" v-if="!isMap">
+        <el-row :span="24" class="pt-2 flex gap-4 pb-2" v-if="!isMap && advancedSearchEnabled">
           <el-button-group class="my-1">
             <el-button type="default" v-on:click="resetSearch">{{ t('search.resetSearch') }}</el-button>
           </el-button-group>

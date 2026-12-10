@@ -5,10 +5,11 @@ import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
 const capabilitiesStore = useCapabilitiesStore();
-const emit = defineEmits(['updateSearchInput', 'doSearch', 'setSearchParams']);
+const emit = defineEmits(['updateSearchInput', 'doSearch', 'setSearchParams', 'resetSearch']);
 
 const { searchInput } = defineProps<{
   searchInput: string;
+  isMap: boolean;
 }>();
 
 // You can't bind to a prop
@@ -52,10 +53,12 @@ watch(
         </label>
       </el-row>
 
-      <el-row v-if="capabilitiesStore.hasAdvancedSearch" justify="end" :gutter="0" align="middle" class="pt-2 pr-2">
-        <el-button @click="emit('setSearchParams', { advancedSearchEnabled: true })" class="cursor-pointer">
-          {{ t('search.advanced') }}&nbsp;
-          <span class="text-xs text-gray-400 shadow-sm rounded-2xl px-2">beta</span>
+      <el-row v-if="!isMap || capabilitiesStore.hasAdvancedSearch" :justify="isMap ? 'end' : 'space-between'" :gutter="0" align="middle"
+        class="pt-2 pr-2">
+        <el-button v-if="!isMap" link @click="emit('resetSearch')">{{ t('search.resetSearch') }}</el-button>
+        <el-button v-if="capabilitiesStore.hasAdvancedSearch" link
+          @click="emit('setSearchParams', { advancedSearchEnabled: true })" class="cursor-pointer">
+          {{ t('search.advanced') }}
         </el-button>
       </el-row>
     </el-col>

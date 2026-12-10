@@ -56,6 +56,7 @@
     "browse": "Alles durchstöbern"
   },
   "search": {
+    "searchForMaterials": "Nach Materialien suchen",
     "placeholder": "Suchen...",
     "advanced": "Erweiterte Suche",
     "results": "Suchergebnisse",
