@@ -325,18 +325,23 @@ offers `search.sorts` plus Relevance, and defaults to Relevance, descending. `/l
 Advanced search, and the fields its field picker offers, come from `search.searchTypes` in the
 archive's `GET /capabilities`. Advanced search is offered only when the archive declares it.
 
-| Field                             | Type   | Required | Description                                                       |
-| --------------------------------- | ------ | -------- | ----------------------------------------------------------------- |
-| `ui.search.searchDetails`         | array  | Yes      | Extra fields to show on each search result's summary, in order    |
-| `ui.search.searchDetails[].field` | string | Yes      | Top-level property of each search hit (case-sensitive), see below |
-| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                                       |
+| Field                             | Type             | Required | Description                                                             |
+| --------------------------------- | ---------------- | -------- | ----------------------------------------------------------------------- |
+| `ui.search.searchDetails`         | array            | Yes      | Extra fields to show on each search result's summary                    |
+| `ui.search.searchDetails[].field` | string           | Yes      | Field name from the data                                                |
+| `ui.search.searchDetails[].label` | string           | Yes      | Display label for the field                                             |
+| `ui.search.typeFilters`           | array            | No       | Quick type filter options; omitted or empty hides the selector          |
+| `ui.search.typeFilters[].label`   | string           | Yes      | Option label                                                            |
+| `ui.search.typeFilters[].field`   | string           | Yes      | String filter declared by the archive's `GET /capabilities`             |
+| `ui.search.typeFilters[].values`  | array of strings | Yes      | Non-empty list of distinct exact filter values, matched as alternatives |
 
-Each `field` names a top-level property of the entities in the `POST /search` response, and its
-value must be an array of strings, which are shown comma-separated. A result without the property
-doesn't show that line, but an empty array still shows the label, so leave the property off when
-there are no values. `language` is one such property; an archive may add its own (for example
-`collector`) to its search hits for this purpose. The RO-Crate API's entity schema allows extra
-properties, though it doesn't specify them.
+Selecting options immediately combines their values as alternatives, preserving other filters.
+Multiple options can be selected only when they use the same field; options using another field are
+disabled until the selection is cleared. Options for the same field must not share values.
+**Show all** clears all fields used by the type selector. The selector shares state with the facet
+panel and search URL. Unsupported options are disabled. Enumerate the actual MIME types supported
+by the archive; wildcard MIME types are not expanded. Changing a selection also applies any pending
+facet changes.
 
 **Example:**
 
@@ -344,7 +349,13 @@ properties, though it doesn't specify them.
 {
   "ui": {
     "search": {
-      "searchDetails": [{ "field": "language", "label": "Language" }]
+      "searchDetails": [{ "field": "Language", "label": "Language" }],
+      "typeFilters": [
+        { "label": "Collections", "field": "@type", "values": ["RepositoryCollection"] },
+        { "label": "Images", "field": "encodingFormat", "values": ["image/jpeg", "image/png"] },
+        { "label": "Videos", "field": "encodingFormat", "values": ["video/mp4"] },
+        { "label": "PDFs", "field": "encodingFormat", "values": ["application/pdf"] }
+      ]
     }
   }
 }

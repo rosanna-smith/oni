@@ -40,6 +40,35 @@ const fieldLabelSchema = z.strictObject({
 const searchSchema = z
   .strictObject({
     searchDetails: z.array(fieldLabelSchema),
+    typeFilters: z
+      .array(
+        z.strictObject({
+          label: z.string().min(1),
+          field: z.string().min(1),
+          values: z
+            .array(z.string().min(1))
+            .nonempty()
+            .refine((values) => new Set(values).size === values.length, 'Type filter values must be unique'),
+        }),
+      )
+      .superRefine((options, ctx) => {
+        const valuesByField = new Map<string, Set<string>>();
+        for (const [index, option] of options.entries()) {
+          const seen = valuesByField.get(option.field) ?? new Set<string>();
+          if (option.values.some((value) => seen.has(value))) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [index, 'values'],
+              message: 'Type filter options for the same field must not share values',
+            });
+          }
+          for (const value of option.values) {
+            seen.add(value);
+          }
+          valuesByField.set(option.field, seen);
+        }
+      })
+      .optional(),
   })
   .optional();
 

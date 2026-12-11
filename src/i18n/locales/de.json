@@ -57,6 +57,10 @@
   },
   "search": {
     "searchForMaterials": "Nach Materialien suchen",
+    "typeFilter": "Nach Typ filtern",
+    "typeFieldsRestricted": "Wählen Sie jeweils Typen aus nur einem Filterfeld.",
+    "showAll": "Alle anzeigen",
+    "typeFiltersUnavailable": "Einige Typfilter sind nicht verfügbar, da ihre Felder nicht beim Archiv überprüft werden konnten.",
     "placeholder": "Suchen...",
     "advanced": "Erweiterte Suche",
     "results": "Suchergebnisse",

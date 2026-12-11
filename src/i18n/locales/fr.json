@@ -57,6 +57,10 @@
   },
   "search": {
     "searchForMaterials": "Rechercher des ressources",
+    "typeFilter": "Filtrer par type",
+    "typeFieldsRestricted": "Sélectionnez des types d'un seul champ de filtre à la fois.",
+    "showAll": "Tout afficher",
+    "typeFiltersUnavailable": "Certains filtres par type ne sont pas disponibles car leurs champs n'ont pas pu être vérifiés auprès des archives.",
     "placeholder": "Rechercher...",
     "advanced": "Recherche avancée",
     "results": "Résultats de recherche",

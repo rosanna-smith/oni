@@ -55,6 +55,36 @@ describe('ui.search', () => {
     expect(ui.search).toEqual({ searchDetails: [{ field: 'Language', label: 'Language' }] });
   });
 
+  it('accepts configured type filters with exact values', async () => {
+    const typeFilters = [{ label: 'Images', field: 'mediaType', values: ['image/jpeg', 'image/png'] }];
+    const { ui } = await loadWithSearch({ typeFilters });
+
+    expect(ui.search?.typeFilters).toEqual(typeFilters);
+  });
+
+  it('rejects type filters without values', async () => {
+    await expect(
+      loadWithSearch({ typeFilters: [{ label: 'Images', field: 'mediaType', values: [] }] }),
+    ).rejects.toThrow();
+  });
+
+  it('rejects duplicate values in a type filter', async () => {
+    await expect(
+      loadWithSearch({ typeFilters: [{ label: 'Images', field: 'mediaType', values: ['image/png', 'image/png'] }] }),
+    ).rejects.toThrow();
+  });
+
+  it('rejects overlapping options for the same field', async () => {
+    await expect(
+      loadWithSearch({
+        typeFilters: [
+          { label: 'Images', field: 'mediaType', values: ['image/png', 'image/jpeg'] },
+          { label: 'PNGs', field: 'mediaType', values: ['image/png'] },
+        ],
+      }),
+    ).rejects.toThrow();
+  });
+
   it('rejects sorting, now read from the API', async () => {
     await expect(loadWithSearch({ sorting: [{ value: 'relevance', label: 'Relevance' }] })).rejects.toThrow();
   });

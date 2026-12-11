@@ -104,6 +104,45 @@ const valueLabels = computed(
 
 const filterValueLabel = (filterKey: string, value: string) =>
   valueLabels.value.get(filterKey)?.get(value) ?? facetValueText(t, value);
+
+const typeFilters = ui.search?.typeFilters ?? [];
+const typeFilterFields = [...new Set(typeFilters.map(({ field }) => field))];
+type TypeFilter = (typeof typeFilters)[number];
+const isTypeSelected = ({ field, values }: TypeFilter) => values.every((value) => filters[field]?.includes(value));
+const isTypePartial = (option: TypeFilter) =>
+  option.values.some((value) => filters[option.field]?.includes(value)) && !isTypeSelected(option);
+const showAllTypes = computed(() => typeFilterFields.every((field) => !filters[field]?.length));
+const typeFilterSupported = (field: string) => capabilitiesStore.capabilities?.search.filters[field]?.type === 'string';
+const typeFilterBlocked = (option: TypeFilter) =>
+  !isTypeSelected(option) && typeFilterFields.some((field) => field !== option.field && filters[field]?.length);
+const typeFiltersUnavailable = computed(
+  () => capabilitiesStore.status !== 'pending' && typeFilters.some(({ field }) => !typeFilterSupported(field)),
+);
+const typeFieldsRestricted = computed(() =>
+  typeFilters.some((option) => typeFilterSupported(option.field) && typeFilterBlocked(option)),
+);
+const selectAllTypes = (event: Event) => {
+  if (showAllTypes.value) {
+    if (event.target instanceof HTMLInputElement) {
+      event.target.checked = true;
+    }
+    return;
+  }
+  for (const field of typeFilterFields) {
+    if (filters[field]?.length) {
+      updateFilter(field, []);
+    }
+  }
+  updateRoutes();
+};
+const toggleType = (option: TypeFilter) => {
+  const current = filters[option.field] ?? [];
+  const values = isTypeSelected(option)
+    ? current.filter((value) => !option.values.includes(value))
+    : [...new Set([...current, ...option.values])];
+  updateFilter(option.field, values);
+  updateRoutes();
+};
 </script>
 
 <template>
@@ -136,6 +175,26 @@ const filterValueLabel = (filterKey: string, value: string) =>
       <div v-show="advancedSearchEnabled" class="mx-auto my-4 w-2/3">
         <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
           :setSearchParams="setSearchParams" />
+      </div>
+      <div v-if="typeFilters.length" class="mx-auto my-4 w-2/3">
+        <div role="group" :aria-label="t('search.typeFilter')" class="flex flex-wrap justify-center gap-x-4 gap-y-2">
+          <label class="inline-flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" value="all-types" :checked="showAllTypes" @change="selectAllTypes" />
+            {{ t('search.showAll') }}
+          </label>
+          <label v-for="(option, index) in typeFilters" :key="index" class="inline-flex items-center gap-1">
+            <input type="checkbox" :value="option.label" :checked="isTypeSelected(option)"
+              :indeterminate="isTypePartial(option)"
+              :disabled="!typeFilterSupported(option.field) || typeFilterBlocked(option)" @change="toggleType(option)" />
+            {{ option.label }}
+          </label>
+        </div>
+        <p v-if="typeFieldsRestricted" class="text-center text-sm text-gray-600">
+          {{ t('search.typeFieldsRestricted') }}
+        </p>
+        <p v-if="typeFiltersUnavailable" role="alert" class="text-center text-sm text-red-700">
+          {{ t('search.typeFiltersUnavailable') }}
+        </p>
       </div>
     </el-col>
 

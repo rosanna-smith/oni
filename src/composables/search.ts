@@ -208,7 +208,10 @@ export const useSearch = (searchType: 'list' | 'map') => {
       query.bb = encodeURIComponent(JSON.stringify(boundingBox.value));
     }
 
-    await router.push({ path: isMap ? 'map' : 'search', query, replace: true });
+    const failure = await router.push({ path: isMap ? 'map' : 'search', query, replace: true });
+    if (filtersChanged.value && isNavigationFailure(failure, NavigationFailureType.duplicated)) {
+      await search();
+    }
   };
 
   const setSearchParams = (options: SetSearchParamsOptions) => {

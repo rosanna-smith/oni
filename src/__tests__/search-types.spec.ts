@@ -1,6 +1,6 @@
-import { flushPromises } from '@vue/test-utils';
+import { flushPromises, type VueWrapper } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type RouteLocationNormalized, RouterView } from 'vue-router';
 
 vi.mock('@/configuration', async () => {
@@ -10,6 +10,8 @@ vi.mock('@/configuration', async () => {
 });
 
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
+import SearchLayout from '@/components/SearchLayout.vue';
+import { ui } from '@/configuration';
 import { requireGeo } from '@/router/map-guard';
 import { ApiService } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
@@ -17,7 +19,15 @@ import ListView from '@/views/ListView.vue';
 import SearchMapView from '@/views/SearchMapView.vue';
 import SearchView from '@/views/SearchView.vue';
 import { basicOnlyPayload, validPayload } from './fixtures/capabilities';
-import { findButton, lastRequestBody, mountView, requestBodies, searchUrl, selectOptions } from './view-harness';
+import {
+  clickButton,
+  findButton,
+  lastRequestBody,
+  mountView,
+  requestBodies,
+  searchUrl,
+  selectOptions,
+} from './view-harness';
 
 const line = (field: string, searchInput: string, operation = 'AND') => ({
   field,
@@ -110,6 +120,139 @@ describe('basic search', () => {
     const { fetchMock } = await mount(SearchView, '/search');
 
     expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ query: '', searchType: 'basic' });
+  });
+});
+
+describe('configured type filters', () => {
+  const originalSearch = ui.search;
+  const options = [
+    { label: 'Collections', field: '@type', values: ['RepositoryCollection'] },
+    { label: 'Images', field: 'mediaType', values: ['image/jpeg', 'image/png'] },
+    { label: 'PDFs', field: 'mediaType', values: ['application/pdf'] },
+  ];
+  const capabilities = {
+    ...validPayload,
+    search: { ...validPayload.search, filters: { ...validPayload.search.filters, '@type': { type: 'string' } } },
+  };
+  const configure = () => {
+    ui.search = { searchDetails: [], typeFilters: options };
+  };
+  const typeCheckbox = (wrapper: VueWrapper, name: string) =>
+    wrapper.get<HTMLInputElement>(`[aria-label="Filter by type"] input[value="${name}"]`);
+  const setType = async (wrapper: VueWrapper, name: string, checked: boolean) => {
+    await typeCheckbox(wrapper, name).setValue(checked);
+    await flushPromises();
+  };
+
+  afterEach(() => {
+    ui.search = originalSearch;
+  });
+
+  it('hides the selector without configured options', async () => {
+    const { wrapper } = await mount(SearchView, '/search');
+
+    expect(wrapper.find('[aria-label="Filter by type"]').exists()).toBe(false);
+  });
+
+  it('combines type filters on one field and clears them without changing other filters', async () => {
+    configure();
+    const { wrapper, fetchMock, router } = await mount(
+      SearchView,
+      searchUrl({ f: { inLanguage: ['English'] } }),
+      capabilities,
+    );
+
+    await setType(wrapper, 'Images', true);
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({
+      inLanguage: ['English'],
+      mediaType: ['image/jpeg', 'image/png'],
+    });
+    expect(typeCheckbox(wrapper, 'Images').element.checked).toBe(true);
+    expect(JSON.parse(decodeURIComponent(String(router.currentRoute.value.query.f)))).toEqual({
+      inLanguage: ['English'],
+      mediaType: ['image/jpeg', 'image/png'],
+    });
+
+    expect(typeCheckbox(wrapper, 'Collections').element.disabled).toBe(true);
+    await setType(wrapper, 'PDFs', true);
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({
+      inLanguage: ['English'],
+      mediaType: ['image/jpeg', 'image/png', 'application/pdf'],
+    });
+
+    await setType(wrapper, 'Images', false);
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({
+      inLanguage: ['English'],
+      mediaType: ['application/pdf'],
+    });
+
+    await setType(wrapper, 'all-types', true);
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({ inLanguage: ['English'] });
+    expect(typeCheckbox(wrapper, 'all-types').element.checked).toBe(true);
+    expect(typeCheckbox(wrapper, 'Collections').element.disabled).toBe(false);
+    await setType(wrapper, 'Collections', true);
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({
+      inLanguage: ['English'],
+      '@type': ['RepositoryCollection'],
+    });
+  });
+
+  it('restores a selection from the search URL', async () => {
+    configure();
+    const { wrapper } = await mount(SearchView, searchUrl({ f: { mediaType: ['application/pdf'] } }), capabilities);
+
+    expect(typeCheckbox(wrapper, 'PDFs').element.checked).toBe(true);
+    expect(typeCheckbox(wrapper, 'all-types').element.checked).toBe(false);
+  });
+
+  it('keeps Show all checked when no type filter is selected', async () => {
+    configure();
+    const { wrapper } = await mount(SearchView, '/search', capabilities);
+
+    await setType(wrapper, 'all-types', false);
+    expect(typeCheckbox(wrapper, 'all-types').element.checked).toBe(true);
+  });
+
+  it('updates the selection when a type filter chip is removed', async () => {
+    configure();
+    const { wrapper, fetchMock } = await mount(
+      SearchView,
+      searchUrl({ f: { mediaType: ['application/pdf'] } }),
+      capabilities,
+    );
+
+    await clickButton(wrapper, 'application/pdf');
+
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({});
+    expect(typeCheckbox(wrapper, 'all-types').element.checked).toBe(true);
+  });
+
+  it('applies staged changes even when the selected type restores the current URL', async () => {
+    configure();
+    const { wrapper, fetchMock } = await mount(
+      SearchView,
+      searchUrl({ f: { mediaType: ['image/jpeg', 'image/png'] } }),
+      capabilities,
+    );
+    wrapper.findComponent(SearchLayout).props('updateFilter')('mediaType', ['image/jpeg']);
+    await flushPromises();
+    const requestsBefore = requestBodies(fetchMock, '/search').length;
+
+    expect(typeCheckbox(wrapper, 'Images').element.indeterminate).toBe(true);
+    await setType(wrapper, 'Images', true);
+
+    expect(requestBodies(fetchMock, '/search')).toHaveLength(requestsBefore + 1);
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({ mediaType: ['image/jpeg', 'image/png'] });
+    expect(findButton(wrapper, 'Apply Filters')?.isVisible()).toBe(false);
+  });
+
+  it('disables unsupported fields and explains why', async () => {
+    configure();
+    const { wrapper } = await mount(SearchView, '/search');
+
+    expect(typeCheckbox(wrapper, 'Collections').element.disabled).toBe(true);
+    expect(wrapper.find('p[role="alert"]').text()).toContain('type filters are unavailable');
+    expect(typeCheckbox(wrapper, 'Images').element.disabled).toBe(false);
   });
 });
 
