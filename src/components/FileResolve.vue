@@ -158,6 +158,7 @@ const supportedMime: Record<string, string> = {
   m4a: 'audio/mp4',
   wav: 'audio/wav',
   mp4: 'video/mp4',
+  m4v: 'video/mp4',
   webm: 'video/webm',
 };
 
@@ -219,7 +220,7 @@ onMounted(async () => {
   <el-col class="w-full min-w-0">
     <el-row justify="center">
       <el-col class="w-full min-w-0">
-        <div class="container max-screen-lg mx-auto">
+        <div class="container max-screen-lg mx-auto max-h-[75vh] overflow-auto">
           <div v-if="shouldDisplayFile && entity.access.content">
             <div v-if="previewerType === PreviewerType.pdf" class="w-full min-w-0">
               <PDFWidget :src="streamUrl" :initial-page="pageParam" />
@@ -250,7 +251,8 @@ onMounted(async () => {
             </div>
 
             <div v-else-if="previewerType === PreviewerType.audio || previewerType === PreviewerType.video" class="flex flex-col items-center">
-              <component :is="mediaTag" ref="mediaRef" controls v-if="streamUrl" @timeupdate="handleTimeUpdate"
+              <component :is="mediaTag" ref="mediaRef" controls v-if="streamUrl"
+                class="max-h-[60vh] max-w-full object-contain" @timeupdate="handleTimeUpdate"
                 @loadedmetadata="handleLoadedMetadata">
                 <source :src="streamUrl" :type="mediaType">
                 Your browser does not support the {{ mediaTag }} element.
@@ -262,11 +264,11 @@ onMounted(async () => {
             </div>
 
             <div v-else-if="previewerType === PreviewerType.image" class="flex justify-center">
-              <img v-if="streamUrl" :src="streamUrl" />
+              <img v-if="streamUrl" :src="streamUrl" class="max-h-[60vh] max-w-full object-contain" />
             </div>
 
             <div class="p-4" v-else>
-              <img height="500px" :src="data" />
+              <img height="500px" :src="data" class="max-h-[60vh] max-w-full object-contain" />
             </div>
           </div>
         </div>
@@ -274,8 +276,8 @@ onMounted(async () => {
     </el-row>
 
     <el-row class="flex justify-center" v-if="shouldDisplayFile && entity.access.content && entity.entityType === 'http://schema.org/MediaObject'">
-      <el-button-group class="m-2">
-        <el-button type="default" @click="handleDownload">Download File&nbsp;<font-awesome-icon icon="fa fa-download" /></el-button>
+      <el-button-group class="m-2 mt-6">
+        <el-button type="default" @click="handleDownload">Download</el-button>
       </el-button-group>
     </el-row>
   </el-col>

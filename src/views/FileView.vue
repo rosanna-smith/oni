@@ -112,7 +112,7 @@ getFileMetadata();
             </h3>
           </el-col>
         </el-row>
-        <section v-if="metadata && entity.access.content" class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <section v-if="metadata && entity.access.content" class="mb-6 bg-gray-50 p-4 pt-8">
           <FileResolve :key="entity.id" :entity="entity" :metadata="metadata" :annotations="annotations" />
         </section>
 
@@ -121,7 +121,7 @@ getFileMetadata();
 
         <template v-if="metadata">
           <section class="mt-6 bg-white p-4">
-            <h2 class="text-lg font-semibold">{{ t('file.details') }}</h2>
+            <h2 class="text-2xl font-semibold">{{ t('file.details') }}</h2>
             <el-row class="mt-4">
               <el-col :span="24">
                 <ul>
@@ -135,7 +135,7 @@ getFileMetadata();
         </template>
 
         <section v-if="entity.memberOf" class="mt-6 bg-white p-4">
-          <h2 class="text-lg font-semibold">{{ t('file.relationships') }}</h2>
+          <h2 class="text-2xl font-semibold">{{ t('file.relationships') }}</h2>
           <el-row class="mt-4">
             <el-col :xs="24" :sm="7" :md="7" :lg="7" :xl="7">
               <span class="font-bold">{{ t('file.collection') }}</span>

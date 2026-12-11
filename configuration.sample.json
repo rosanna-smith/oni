@@ -76,6 +76,12 @@
           "field": "language",
           "label": "Language"
         }
+      ],
+      "typeFilters": [
+        { "label": "Images", "field": "encodingFormat", "values": ["image/jpeg"] },
+        { "label": "Videos", "field": "encodingFormat", "values": ["video/mpeg"] },
+        { "label": "PDFs", "field": "encodingFormat", "values": ["application/pdf"] },
+        { "label": "Audio", "field": "encodingFormat", "values": ["audio/mpeg", "audio/x-wav"] }
       ]
     },
     "main": {
@@ -295,7 +301,7 @@
     "aggregations": [
       {
         "display": "Collection",
-        "name": "root"
+        "name": "rootCollection"
       },
       {
         "display": "Member Of",
@@ -307,7 +313,7 @@
       },
       {
         "display": "Record Type",
-        "name": "@type"
+        "name": "recordType"
       },
       {
         "display": "Language",

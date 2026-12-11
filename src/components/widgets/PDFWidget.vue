@@ -109,8 +109,8 @@ const resetZoom = () => {
 </script>
 
 <template>
-  <div ref="wrapper" class="w-full min-w-0">
-    <div class="flex flex-wrap items-center justify-center gap-4 py-2">
+  <div ref="wrapper" class="flex h-[60vh] max-h-[60vh] w-full min-w-0 flex-col">
+    <div class="flex shrink-0 flex-wrap items-center justify-center gap-4 py-2">
       <el-button-group>
         <el-button :disabled="zoom <= MIN_ZOOM" @click="zoomOut" aria-label="Zoom out">
           <font-awesome-icon icon="fa fa-magnifying-glass-minus" />
@@ -125,7 +125,11 @@ const resetZoom = () => {
         :total="numPages" v-model:current-page="page" />
     </div>
 
-    <div class="w-full min-w-0 overflow-x-auto" v-loading="status === 'loading'">
+    <div
+      class="min-h-0 w-full min-w-0 flex-1 overflow-y-auto"
+      :class="zoom > 1 ? 'overflow-x-auto' : 'overflow-x-hidden'"
+      v-loading="status === 'loading'"
+    >
       <p v-if="status === 'failed' || status === 'password'" class="py-8 text-center text-gray-500">
         {{ status === 'failed'
           ? "Couldn't display this PDF. Try downloading it instead."
